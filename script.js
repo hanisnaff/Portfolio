@@ -47,7 +47,7 @@
     document.body.classList.add("hero-ready");
     const intro = gsap.timeline({defaults:{ease:"power3.out"}});
     intro.to(".hero-eyebrow",{opacity:1,y:0,duration:.55},.15)
-      .to(".name-line > span",{y:0,duration:1.05,stagger:.14,ease:"power4.out"},.22)
+      .fromTo(".name-line > span",{yPercent:110},{yPercent:0,duration:1.05,stagger:.14,ease:"power4.out"},.22)
       .to(".portrait",{clipPath:"inset(0 0 0% 0)",duration:1.15,ease:"power4.inOut"},.42)
       .to(".portrait-window img",{scale:1,duration:1.5,ease:"power3.out"},.42)
       .to(".hero-intro, .hero-links, .hero-footnote",{opacity:1,y:0,duration:.65,stagger:.12},.75);
