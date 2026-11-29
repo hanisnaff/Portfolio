@@ -3,7 +3,6 @@
   const nav = document.querySelector(".site-header nav");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Mobile navigation
   if (menu && nav) {
     menu.addEventListener("click", () => {
       const open = nav.classList.toggle("open");
@@ -17,7 +16,6 @@
     }));
   }
 
-  // Scroll progress and back-to-top
   const progress = document.createElement("div");
   progress.className = "reading-progress";
   progress.setAttribute("aria-hidden", "true");
@@ -30,9 +28,7 @@
   topButton.type = "button";
   topButton.setAttribute("aria-label", "Back to top");
   topButton.innerHTML = "↑";
-  topButton.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-  });
+  topButton.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }));
   document.body.append(topButton);
 
   let ticking = false;
@@ -44,57 +40,56 @@
     ticking = false;
   };
   window.addEventListener("scroll", () => {
-    if (!ticking) {
-      window.requestAnimationFrame(updateScrollUI);
-      ticking = true;
-    }
+    if (!ticking) { window.requestAnimationFrame(updateScrollUI); ticking = true; }
   }, { passive: true });
   updateScrollUI();
 
-  // Reveal content across every section, not only selected lower-page elements.
+  // Animate the header and every meaningful block from the first screen to the footer.
   const revealSelector = [
-    ".hero-topline", ".hero-copy > *", ".portrait-frame", ".hero-bottom > *",
+    ".site-header > *", ".hero-topline", ".hero-copy > *", ".portrait-frame", ".hero-bottom > *",
     ".band-index", ".band-content > *", ".band-foot > *",
-    ".section-top > *", ".feature-project > *", ".feature-details > *",
+    ".section-top > *", ".feature-project", ".project-visual", ".feature-details > *",
     ".project-card", ".card-details > *", ".all-projects > *",
     ".skills-heading > *", ".skills-list > *", ".skills-note",
-    ".journey-title > *", ".timeline article > *",
+    ".journey-title > *", ".timeline article",
     ".contact-top > *", ".contact-section > h2", ".contact-bottom > *",
     ".footer > *"
   ].join(", ");
+  const targets = [...new Set(document.querySelectorAll(revealSelector))];
 
-  const revealTargets = [...document.querySelectorAll(revealSelector)];
   if (reduceMotion || !("IntersectionObserver" in window)) {
-    revealTargets.forEach(element => element.classList.add("is-visible"));
+    targets.forEach(el => el.classList.add("is-visible"));
   } else {
-    revealTargets.forEach((element, index) => {
-      element.classList.add("reveal");
-      const siblings = [...element.parentElement.children].filter(child => child.matches(revealSelector));
-      const siblingIndex = siblings.indexOf(element);
-      element.style.setProperty("--reveal-delay", `${Math.min(siblingIndex, 4) * 65}ms`);
+    targets.forEach(el => {
+      el.classList.add("reveal");
+      const siblings = [...el.parentElement.children].filter(node => node.matches(revealSelector));
+      el.style.setProperty("--reveal-delay", `${Math.min(Math.max(siblings.indexOf(el), 0), 5) * 75}ms`);
     });
 
-    const revealObserver = new IntersectionObserver((entries, observer) => {
+    const observer = new IntersectionObserver((entries, obs) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
+          obs.unobserve(entry.target);
         }
       });
-    }, {
-      threshold: 0.01,
-      rootMargin: "0px 0px -8% 0px"
-    });
+    }, { threshold: 0.01, rootMargin: "0px" });
 
-    revealTargets.forEach(element => revealObserver.observe(element));
+    targets.forEach(el => observer.observe(el));
+
+    // Make sure the initial viewport never remains hidden if an observer callback is delayed.
+    requestAnimationFrame(() => {
+      targets.filter(el => {
+        const r = el.getBoundingClientRect();
+        return r.bottom > 0 && r.top < window.innerHeight;
+      }).forEach(el => el.classList.add("is-visible"));
+    });
   }
 
-  // Highlight the section currently in view
   if (nav && "IntersectionObserver" in window) {
     const sections = [...nav.querySelectorAll('a[href^="#"]')]
       .map(link => ({ link, section: document.querySelector(link.getAttribute("href")) }))
       .filter(item => item.section);
-
     const sectionObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
@@ -104,11 +99,9 @@
         });
       });
     }, { rootMargin: "-28% 0px -62% 0px" });
-
     sections.forEach(({ section }) => sectionObserver.observe(section));
   }
 
-  // Copy email without leaving the page
   const emailLink = document.querySelector('.social-links a[href^="mailto:"]');
   if (emailLink && navigator.clipboard) {
     const copyButton = document.createElement("button");

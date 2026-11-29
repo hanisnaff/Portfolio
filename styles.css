@@ -158,3 +158,10 @@ body{background:var(--paper);color:var(--ink)}
  .reveal{opacity:1!important;transform:none!important;transition:none!important}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* Portrait fit and consistent entrance motion */
+.portrait-frame img{height:auto;aspect-ratio:720/798;object-fit:contain;object-position:center;background:#e8e5dd}
+.reveal{opacity:0;transform:translate3d(0,26px,0);transition:opacity .72s cubic-bezier(.2,.7,.2,1),transform .72s cubic-bezier(.2,.7,.2,1);transition-delay:var(--reveal-delay,0ms);will-change:opacity,transform}
+.reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
+.site-header .reveal{transform:translate3d(0,-12px,0)}
+@media(prefers-reduced-motion:reduce){.reveal,.reveal.is-visible{opacity:1!important;transform:none!important;transition:none!important}}
