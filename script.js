@@ -17,23 +17,32 @@
     }));
   }
 
-  // Reading progress
+  // Scroll progress and back-to-top
   const progress = document.createElement("div");
   progress.className = "reading-progress";
   progress.setAttribute("aria-hidden", "true");
   progress.innerHTML = "<span></span>";
   document.body.append(progress);
   const progressBar = progress.firstElementChild;
-  let ticking = false;
 
+  const topButton = document.createElement("button");
+  topButton.className = "back-to-top";
+  topButton.type = "button";
+  topButton.setAttribute("aria-label", "Back to top");
+  topButton.innerHTML = "↑";
+  topButton.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  });
+  document.body.append(topButton);
+
+  let ticking = false;
   const updateScrollUI = () => {
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    const amount = max > 0 ? (window.scrollY / max) * 100 : 0;
-    progressBar.style.transform = `scaleX(${Math.min(100, Math.max(0, amount)) / 100})`;
+    const amount = max > 0 ? window.scrollY / max : 0;
+    progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, amount))})`;
     document.body.classList.toggle("has-scrolled", window.scrollY > 420);
     ticking = false;
   };
-
   window.addEventListener("scroll", () => {
     if (!ticking) {
       window.requestAnimationFrame(updateScrollUI);
@@ -42,17 +51,27 @@
   }, { passive: true });
   updateScrollUI();
 
-  // Reveal content as it enters the viewport
-  const revealTargets = document.querySelectorAll(
-    ".band-content, .section-top, .feature-project, .project-card, .skills-list > div, .timeline article, .contact-section h2"
-  );
+  // Reveal content across every section, not only selected lower-page elements.
+  const revealSelector = [
+    ".hero-topline", ".hero-copy > *", ".portrait-frame", ".hero-bottom > *",
+    ".band-index", ".band-content > *", ".band-foot > *",
+    ".section-top > *", ".feature-project > *", ".feature-details > *",
+    ".project-card", ".card-details > *", ".all-projects > *",
+    ".skills-heading > *", ".skills-list > *", ".skills-note",
+    ".journey-title > *", ".timeline article > *",
+    ".contact-top > *", ".contact-section > h2", ".contact-bottom > *",
+    ".footer > *"
+  ].join(", ");
 
-  if (!reduceMotion && "IntersectionObserver" in window) {
+  const revealTargets = [...document.querySelectorAll(revealSelector)];
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    revealTargets.forEach(element => element.classList.add("is-visible"));
+  } else {
     revealTargets.forEach((element, index) => {
       element.classList.add("reveal");
-      if (element.matches(".project-card, .timeline article")) {
-        element.style.setProperty("--reveal-delay", `${(index % 3) * 75}ms`);
-      }
+      const siblings = [...element.parentElement.children].filter(child => child.matches(revealSelector));
+      const siblingIndex = siblings.indexOf(element);
+      element.style.setProperty("--reveal-delay", `${Math.min(siblingIndex, 4) * 65}ms`);
     });
 
     const revealObserver = new IntersectionObserver((entries, observer) => {
@@ -62,7 +81,10 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
+    }, {
+      threshold: 0.01,
+      rootMargin: "0px 0px -8% 0px"
+    });
 
     revealTargets.forEach(element => revealObserver.observe(element));
   }
@@ -85,17 +107,6 @@
 
     sections.forEach(({ section }) => sectionObserver.observe(section));
   }
-
-  // Back-to-top control
-  const topButton = document.createElement("button");
-  topButton.className = "back-to-top";
-  topButton.type = "button";
-  topButton.setAttribute("aria-label", "Back to top");
-  topButton.innerHTML = "↑";
-  topButton.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-  });
-  document.body.append(topButton);
 
   // Copy email without leaving the page
   const emailLink = document.querySelector('.social-links a[href^="mailto:"]');
