@@ -99,3 +99,62 @@ body.has-scrolled .back-to-top {
   }
   .reveal { opacity: 1; transform: none; }
 }
+
+
+/* MONOCHROME REFINEMENT */
+:root{--paper:#f1f1ef;--white:#fafaf9;--soft:#e5e5e2;--ink:#171717;--muted:#686868;--line:#d0d0cd;--dark:#151515;--dark2:#242424;--rust:#292929;--sage:#dededb;--blue:#e4e4e1}
+body{background:var(--paper);color:var(--ink)}
+.mark span,.period,.project-number,.eyebrow,.skills-list small,.timeline article>small{color:#333}
+.availability i{background:#222}
+.hero h1 em,.section-top h2 i,.skills-heading h2 i,.journey-title h2 i{color:#777}
+.intro{color:#555}.primary-link{background:#171717;color:#fff}.primary-link:hover{background:#444}
+.portrait-frame{background:#e4e4e1;border-color:#c9c9c6}
+.intro-band{background:#151515;color:#f7f7f5}
+.band-content h2 i,.contact-section h2 i{color:#bcbcb8}
+.band-copy p,.contact-bottom>p{color:#c5c5c1}
+.band-copy a{border-color:#777}.band-foot{border-color:#414141;color:#aaa}
+.work-section,.journey-section{background:#fafaf9}
+.feature-project,.project-card{background:#f0f0ee;border-color:#d0d0cd}
+.lumora-visual,.daigaku-visual,.snake-visual,.tic-visual,.dungeon-visual{background:#dededb;color:#303030}
+.lumora-screen,.daigaku-ui{background:#fafaf9;border-color:#c9c9c6}
+.screen-sidebar,.daigaku-ui aside{background:#242424;color:#f7f7f5}
+.screen-main h3 i,.daigaku-main h4 i{color:#777}
+.screen-main>small,.daigaku-main small,.stats span{color:#666}
+.lesson-row{border-color:#d8d8d5}.lesson-row b{color:#555}.lesson-row em{color:#777}
+.project-card:hover{border-color:#777;box-shadow:0 14px 34px #0000000d}
+.daigaku-ui aside i{border-color:#aaa}.stats b{color:#222}
+.ui-lines i{background:#dededb}.snake-board{background:#f1f1ef;border-color:#aaa}
+.snake-grid{background-image:linear-gradient(#22222212 1px,transparent 1px),linear-gradient(90deg,#22222212 1px,transparent 1px)}
+.snake-body i{background:#555;border-color:#eee}.snake-board>b{background:#222}
+.tic-board span{border-color:#999}.dungeon-scene pre{color:#333;background:#f3f3f1}
+.feature-details>div>p:not(.project-number),.card-details>p:not(.project-number){color:#555}
+.stack{color:#444}.stack span{border-color:#c7c7c3}
+.project-actions a,.all-projects a{color:#171717;border-color:#999}
+.project-actions a:hover,.all-projects a:hover{color:#555;border-color:#555}
+.skills-section{background:#e7e7e4}.skills-list,.skills-list>div{border-color:#c7c7c3}
+.skills-list p span{color:#555;border-color:#bdbdb9}.skills-note,.timeline p{color:#666}
+.timeline,.timeline article{border-color:#d0d0cd}.timeline article>span{color:#666}
+.contact-section{background:#151515;color:#fafaf9}
+.contact-top .eyebrow,.contact-top>span{color:#bdbdb9}
+.contact-bottom{border-color:#414141}.social-links a{color:#fafaf9;border-color:#777}
+.social-links a:hover,.copy-email:hover{color:#ccc;border-color:#ccc}
+.copy-email{color:#fafaf9;border-color:#777}
+.footer>span,.footer>small{color:#777}.footer>a:last-child{color:#171717}
+.reading-progress span,.site-header nav a::after{background:#171717}
+.back-to-top{background:#171717;color:#fff;border-color:#171717}
+.back-to-top:hover{background:#555;color:#fff;border-color:#555}
+
+/* Consistent reveal animation for hero through footer */
+.reveal{opacity:0;transform:translate3d(0,24px,0);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--reveal-delay,0ms);will-change:opacity,transform}
+.reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
+@media(hover:hover){
+ .project-card{transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+ .project-card:hover{transform:translateY(-5px)}
+ .project-visual,.mini-visual{transition:filter .3s ease}
+ .project-visual:hover,.mini-visual:hover{filter:contrast(1.035)}
+}
+@media(max-width:640px){.project-card:hover{transform:none;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){
+ .reveal{opacity:1!important;transform:none!important;transition:none!important}
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
